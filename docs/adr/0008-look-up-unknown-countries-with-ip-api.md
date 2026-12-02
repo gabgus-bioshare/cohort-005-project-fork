@@ -1,12 +1,17 @@
+---
+status: deprecated
+---
+
 # Look up a buyer's country with ip-api.com when the request does not carry one
 
-Purchasing-power prices depend on the buyer's country. Behind Cloudflare the request carries it in the `CF-IPCountry` header, but not every request comes through Cloudflare. When the header is missing, `resolveCountry` looks up the first `X-Forwarded-For` address on ip-api.com's free endpoint, and only falls back to full price if that lookup fails.
+> **Deprecated.** We no longer do this. `resolveCountry` reads only the dev override and the `CF-IPCountry` header, and a buyer whose country is unknown pays full price, so no page waits on a network call to learn the country. This record is kept so the lookup is not added back without weighing the costs below.
 
-## Considered Options
+Purchasing-power prices depend on the buyer's country. Behind Cloudflare the request carries it in the `CF-IPCountry` header, but not every request comes through Cloudflare. We used to fill that gap by looking up the first `X-Forwarded-For` address on ip-api.com's free endpoint, falling back to full price only if that lookup failed.
 
-- **Bundle a MaxMind GeoLite2 database.** Rejected: it needs a licence key, a download of tens of megabytes, and an update every month.
-- **Charge full price whenever the country is unknown.** Rejected: it overcharges exactly the learners purchasing-power pricing is for.
+## Why it was dropped
 
-## Consequences
+The course list, the purchase page and every lesson page for a discounted purchase could wait on that network call, and the free endpoint is plain HTTP and limited to 45 requests a minute. The cost of dropping it: a learner who reaches us without `CF-IPCountry` pays full price, even if purchasing-power pricing was meant for them.
 
-The course list, the purchase page and every lesson page for a discounted purchase can wait on a network call. The free endpoint is plain HTTP and limited to 45 requests a minute.
+## Alternatives still rejected
+
+- **Bundle a MaxMind GeoLite2 database.** It needs a licence key, a download of tens of megabytes, and an update every month.
